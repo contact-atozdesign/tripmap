@@ -142,6 +142,8 @@
   }
   .welcome-overlay{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:1.5rem;
     background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--ink);text-align:center}
+  .app[inert] .leaflet-marker-pane{visibility:hidden}
+  .welcome-logo{display:block;width:min(180px,45vw);height:auto;margin:0 auto 1rem}
   .welcome-content h1{margin:0;font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.04em}
   .welcome-start{margin-top:1.25rem;padding:.55rem .8rem;border:0;border-bottom:2px solid var(--cat-museum);
     background:transparent;color:var(--ink);font-size:1.05rem;font-weight:700}
@@ -153,7 +155,7 @@
 <div class="app" id="app" inert>
   <div class="split">
     <div class="mapwrap">
-      <div id="map" role="application" aria-label="Satellite map of Los Angeles with all 61 landmarks marked"></div>
+      <div id="map" role="application" aria-label="Satellite map of Los Angeles with the 15 highlighted landmarks marked"></div>
     </div>
 
     <aside class="panel collapsed" id="highlightPanel">
@@ -174,6 +176,7 @@
 </div>
 <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
   <div class="welcome-content">
+    <img class="welcome-logo" src="assets/tripmap logo.png" alt="Tripmap logo" />
     <h1 id="welcomeTitle">Welcome to Trip Map!</h1>
     <button class="welcome-start" id="welcomeStart" type="button">Get Started</button>
   </div>
@@ -254,6 +257,7 @@ var PLACES = [
  {n:"Watts Towers", lat:33.938717, lng:-118.2410126, c:"city", a:"Watts"}
 ];
 
+var HIGHLIGHTED_PLACES = PLACES.filter(function(p){ return p.f; });
 var HIGHLIGHT_CATS = ["entertainment","museum","movie"];
 var state = { active:null, activeCat:"entertainment" };
 
@@ -287,7 +291,7 @@ function refreshClusters(){
   if(clusterLayer) map.removeLayer(clusterLayer);
   clusterLayer = L.layerGroup();
   markers = {};
-  var pts = PLACES.map(function(p){
+  var pts = HIGHLIGHTED_PLACES.map(function(p){
     return { p:p, pt:map.latLngToContainerPoint([p.lat, p.lng]) };
   });
   var used = {};
@@ -336,7 +340,7 @@ function initMap(){
   L.tileLayer("https://mt{s}.google.com/vt/lyrs=h&x={x}&y={y}&z={z}", {
     subdomains:["0","1","2","3"], maxZoom:20
   }).addTo(map);
-  var bounds = PLACES.map(function(p){ return [p.lat, p.lng]; });
+  var bounds = HIGHLIGHTED_PLACES.map(function(p){ return [p.lat, p.lng]; });
   map.fitBounds(bounds, { padding:[26,26] });
   refreshClusters();
   map.on("zoomend", refreshClusters);
@@ -368,6 +372,24 @@ var panelToggle = document.getElementById("panelToggle");
 var appEl = document.getElementById("app");
 var welcomeOverlay = document.getElementById("welcomeOverlay");
 var welcomeStart = document.getElementById("welcomeStart");
+var welcomeLogo = document.querySelector(".welcome-logo");
+
+function removeLogoWhiteBackground(){
+  var canvas = document.createElement("canvas");
+  canvas.width = welcomeLogo.naturalWidth;
+  canvas.height = welcomeLogo.naturalHeight;
+  var context = canvas.getContext("2d");
+  context.drawImage(welcomeLogo, 0, 0);
+  var image = context.getImageData(0, 0, canvas.width, canvas.height);
+  for(var i=0; i<image.data.length; i+=4){
+    if(image.data[i]>245 && image.data[i+1]>245 && image.data[i+2]>245) image.data[i+3]=0;
+  }
+  context.putImageData(image, 0, 0);
+  welcomeLogo.src = canvas.toDataURL("image/png");
+}
+
+if(welcomeLogo.complete) removeLogoWhiteBackground();
+else welcomeLogo.addEventListener("load", removeLogoWhiteBackground, {once:true});
 
 welcomeStart.addEventListener("click", function(){
   appEl.removeAttribute("inert");
@@ -472,8 +494,8 @@ function selectPlace(p, fromMarker){
 renderRail();
 renderList();
 initMap();
-/* select the first place without flying: the opening view frames all 61 pins */
-selectPlace(PLACES[0], true);
+/* select the first place without flying: the opening view frames the highlighted pins */
+selectPlace(HIGHLIGHTED_PLACES[0], true);
 onListScroll();
 </script>
 </body>

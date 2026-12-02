@@ -7,8 +7,9 @@ the map more room.
 On first load, an opaque welcome screen covers the map until "Get Started"
 is selected.
 The "All landmarks" button and its drawer/list were removed at the
-group's request — the 61 landmark markers are still on the map, and
-clicking a marker or a highlighted card opens its details.
+group's request. Only the 15 highlighted landmarks are plotted on the map;
+nearby landmarks may cluster together. Clicking a marker or highlighted
+card opens its details.
 
 ## Files
 
