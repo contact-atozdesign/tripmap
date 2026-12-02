@@ -4,6 +4,8 @@ The original left-right version of the LA Landmarks interactive map:
 satellite map on the left, Highlighted Landmarks (15 places) on the right.
 The highlighted-landmarks panel can be collapsed to a narrow tab to give
 the map more room.
+On first load, an opaque welcome screen covers the map until "Get Started"
+is selected.
 The "All landmarks" button and its drawer/list were removed at the
 group's request — the 61 landmark markers are still on the map, and
 clicking a marker or a highlighted card opens its details.

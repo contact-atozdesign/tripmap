@@ -140,21 +140,28 @@
   @media (prefers-reduced-motion: reduce){
     *{transition:none !important}
   }
+  .welcome-overlay{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:1.5rem;
+    background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--ink);text-align:center}
+  .welcome-content h1{margin:0;font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.04em}
+  .welcome-start{margin-top:1.25rem;padding:.55rem .8rem;border:0;border-bottom:2px solid var(--cat-museum);
+    background:transparent;color:var(--ink);font-size:1.05rem;font-weight:700}
+  .welcome-start:hover{color:var(--cat-museum)}
+  .welcome-start:focus-visible{outline:2px solid var(--cat-museum);outline-offset:4px}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app" inert>
   <div class="split">
     <div class="mapwrap">
       <div id="map" role="application" aria-label="Satellite map of Los Angeles with all 61 landmarks marked"></div>
     </div>
 
-    <aside class="panel" id="highlightPanel">
+    <aside class="panel collapsed" id="highlightPanel">
       <div class="panelhead">
         <h1>Highlighted Landmarks</h1>
-        <button class="panel-toggle" id="panelToggle" type="button" aria-label="Collapse highlighted landmarks" aria-expanded="true" aria-controls="panelbody">
+        <button class="panel-toggle" id="panelToggle" type="button" aria-label="Expand highlighted landmarks" aria-expanded="false" aria-controls="panelbody">
           <span class="toggle-label">Highlighted Landmarks</span>
-          <span class="toggle-icon" aria-hidden="true">›</span>
+          <span class="toggle-icon" aria-hidden="true">‹</span>
         </button>
       </div>
       <div class="panelbody" id="panelbody">
@@ -163,6 +170,12 @@
       </div>
       <div class="credit">Satellite map: Google · Photos: Wikimedia Commons</div>
     </aside>
+  </div>
+</div>
+<div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-content">
+    <h1 id="welcomeTitle">Welcome to Trip Map!</h1>
+    <button class="welcome-start" id="welcomeStart" type="button">Get Started</button>
   </div>
 </div>
 
@@ -352,6 +365,22 @@ var listEl = document.getElementById("list");
 var railEl = document.getElementById("tabrail");
 var panelEl = document.getElementById("highlightPanel");
 var panelToggle = document.getElementById("panelToggle");
+var appEl = document.getElementById("app");
+var welcomeOverlay = document.getElementById("welcomeOverlay");
+var welcomeStart = document.getElementById("welcomeStart");
+
+welcomeStart.addEventListener("click", function(){
+  appEl.removeAttribute("inert");
+  panelEl.classList.remove("collapsed");
+  panelToggle.setAttribute("aria-expanded", "true");
+  panelToggle.setAttribute("aria-label", "Collapse highlighted landmarks");
+  panelToggle.querySelector(".toggle-icon").textContent = "›";
+  welcomeOverlay.remove();
+  window.requestAnimationFrame(function(){ if(map) map.invalidateSize(); });
+  var firstCard = listEl.querySelector(".card");
+  if(firstCard) firstCard.focus();
+});
+welcomeStart.focus();
 
 panelToggle.addEventListener("click", function(){
   var collapsed = panelEl.classList.toggle("collapsed");
