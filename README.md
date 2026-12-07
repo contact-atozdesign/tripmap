@@ -1,4 +1,4 @@
-# LA Landmarks Interactive Map — left-right version
+# LA Landmarks Interactive Map
 
 The original left-right version of the LA Landmarks interactive map:
 satellite map on the left, Highlighted Landmarks (15 places) on the right.
